@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kseniya’s English Wrapped 2026</title>
+<meta name="claude:search" content="A New Year story-style recap of a student’s year in English. Tap through festive cards with snow, counting numbers and Russian translations.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d1b3d}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none}
+#app{position:relative;height:100%;max-width:480px;margin:auto;overflow:hidden;background:var(--bg,#0d1b3d);transition:background .4s;--ink:#fff;--acc:#ffd45c;color:var(--ink);cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.7}
+#bars{position:absolute;z-index:3;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:4px}
+#bars i{flex:1;height:4px;border-radius:4px;background:#ffffff40}
+#bars i.on{background:#fff}
+section{display:none;position:absolute;inset:0;overflow:auto;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(30px + env(safe-area-inset-bottom,0px));flex-direction:column;text-align:center}
+section.act{display:flex}
+section>div{margin:auto 0}
+h1,h2{font-family:Georgia,serif;line-height:1.15;text-wrap:balance}
+h1{font-size:44px}h2{font-size:29px}
+p{font-size:20px;line-height:1.35;margin-top:18px}
+small{display:block;font-size:14px;font-weight:400;font-family:system-ui,sans-serif;opacity:.82;margin-top:4px;line-height:1.35}
+.num{font:800 128px/1 system-ui,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;margin:18px 0 0;letter-spacing:-4px}
+ul{list-style:none;margin-top:18px;text-align:left}
+li{padding:11px 0;border-top:1px solid #ffffff38;font-size:19px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.two li{font-size:17px;padding:8px 0}
+.units{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+.units b{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px dashed #ffffff70;font-size:20px}
+.units b.done{border:0;background:var(--acc);color:#123}
+.lv{font:800 76px/1 system-ui;margin-top:14px}.lv.old{opacity:.5;font-size:52px}
+.letter{background:#fffaf0;color:#33241f;border-radius:6px;padding:24px 20px;text-align:left;font:17px/1.55 Georgia,serif;margin-top:16px}
+.letter p{font-size:17px;margin-top:12px;line-height:1.55}
+.tree{width:190px;margin:0 auto 14px;filter:drop-shadow(0 0 18px #ffd45c55)}
+.tree circle{animation:tw 1.6s infinite alternate}.tree circle:nth-of-type(2n){animation-delay:.8s}
+@keyframes tw{to{opacity:.25}}
+button{margin-top:28px;font:700 16px system-ui;border:0;border-radius:40px;padding:13px 26px;background:#fff;color:#7a1430;cursor:pointer}
+.hint{margin-top:36px;font-size:15px}
+@media(max-height:650px){.num{font-size:92px}.tree{width:130px}h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.tree circle{animation:none}canvas{display:none}}
+</style>
+</head>
+<body>
+<main id="app"><div id="bars"></div><canvas></canvas></main>
+<script>
+const S={
+ name:"Kseniya",lessons:9,hours:9,homework:9,done:1,total:10,from:"A2",to:"A2",
+ topics:[["Numbers","Числа"],["Colours","Цвета"],["Pronouns","Местоимения"],["Emotions","Эмоции"],["Favourite things","Любимые вещи"],["TV series","Сериалы"],["Films","Фильмы"],["Nationalities","Национальности"],["Present tenses","Настоящее время"]],
+ word:null,
+ plans:[["Keep your English alive","Не забывать английский"],["Watch films in English","Смотреть фильмы на английском"]],
+ letter:["Dear Ksusha!<br>Merry Christmas and Happy New Year!","Поздравляю тебя с наступающими праздниками! Спасибо, что выбрала меня своим репетитором и не разочаровалась в английском.","Мне было очень приятно заниматься с тобой и слышать, как ты говоришь по-английски, используя новые слова. А главное — ты всё делаешь с интересом и большим желанием.","Пусть этот огонь никогда не гаснет: у тебя огромный потенциал во всём, не только в английском! Пусть в новом году сбудется всё, о чём ты мечтаешь и ради чего трудишься.","А английский пусть не забывается 😉","С теплом,<br>Милена"]
+};
+const t=(en,ru,tag="p")=>`<${tag}>${en}<small>${ru}</small></${tag}>`;
+const list=a=>`<ul>${a.map(x=>t(x[0],x[1],"li")).join("")}</ul>`;
+const num=n=>`<div class="num" data-n="${n}">0</div>`;
+const tree=`<svg class="tree" viewBox="0 0 200 230" aria-hidden="true"><path fill="#1f8a5b" d="M100 30 145 90H122L165 145H135L182 200H18L65 145H35L78 90H55Z"/><path fill="#8a5a3c" d="M88 200h24v28H88z"/><path fill="#ffd45c" d="m100 4 7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z"/>${[[92,70,"#ff5d73"],[118,100,"#ffd45c"],[78,122,"#7fd4ff"],[130,135,"#ff5d73"],[100,155,"#fff"],[60,180,"#ffd45c"],[142,182,"#7fd4ff"],[102,188,"#ff5d73"]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="7" fill="${c[2]}"/>`).join("")}</svg>`;
+const C=[
+ ["#0d1b3d",tree+t(`Hi, ${S.name}!`,"Привет, Ксения!","h1")+t("Your year in English is ready","Твой год в английском готов")+t("Tap to open","Нажми, чтобы открыть",'p').replace("<p>",'<p class="hint">')],
+ ["#a3173c",t("In 2026 you had","В 2026 году у тебя было","h2")+num(S.lessons)+t("English lessons","уроков английского")+t(`That’s about ${S.hours} hours!`,`Это примерно ${S.hours} часов!`)],
+ ["#0f5c47",t("And you did","А ещё ты сделала","h2")+num(S.homework)+t("homework tasks","домашних заданий")+t("Your effort really shows ⭐","Твои старания очень заметны")],
+ ["#3b2a86",t("Your topics of the year","Твои темы года","h2")+list(S.topics).replace("<ul>",'<ul class="two">')],
+ ["#0b4a7a",t("Your textbook journey","Твой путь по учебнику","h2")+num(S.done)+t(`unit out of ${S.total}`,`юнит из ${S.total}`)+`<div class="units">${Array.from({length:S.total},(_,i)=>`<b class="${i<S.done?"done":""}">${i+1}</b>`).join("")}</div>`+t("A great start in just one month!","Отличное начало всего за месяц!")],
+ ["#6d1f6f",t("Your level","Твой уровень","h2")+`<div class="lv old">${S.from}</div>`+t("then","был")+`<div class="lv" style="color:var(--acc)">${S.to}</div>`+t("and now: a confident A2 💪","а теперь: уверенный A2")],
+ S.word&&["#8f3a0b",t("Your filler word of the year","Твоё слово-паразит года","h2")+t(S.word[0],S.word[1],"h1")+t("Let’s leave it in 2026 😉","Оставим его в 2026-м")],
+ ["#12355b",t("Your plans for 2027","Твои планы на 2027","h2")+list(S.plans)],
+ ["#7d1128",t("A letter from your teacher","Письмо от учителя","h2")+`<div class="letter"><b>${S.letter[0]}</b>${S.letter.slice(1).map(x=>`<p>${x}</p>`).join("")}</div>`],
+ ["#0d1b3d",tree+t(`Happy New Year, ${S.name}!`,"С Новым годом, Ксения!","h1")+t("See you in 2027 🎄","Увидимся в 2027!")+"<button>Watch again / Ещё раз</button>"]
+].filter(Boolean);
+const app=document.getElementById("app"),bars=document.getElementById("bars");
+C.forEach(c=>{bars.append(document.createElement("i"));const s=document.createElement("section");s.innerHTML=`<div>${c[1]}</div>`;app.append(s)});
+const pages=app.querySelectorAll("section"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cur=0,raf;
+function show(i){
+ cur=Math.max(0,Math.min(C.length-1,i));
+ pages.forEach((p,k)=>p.classList.toggle("act",k===cur));
+ [...bars.children].forEach((b,k)=>b.className=k<=cur?"on":"");
+ app.style.setProperty("--bg",C[cur][0]);
+ cancelAnimationFrame(raf);
+ const el=pages[cur].querySelector(".num");
+ if(el){const n=+el.dataset.n,start=performance.now();
+  const step=now=>{const k=calm?1:Math.min(1,(now-start)/1400);el.textContent=Math.round(n*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step)}
+}
+app.onclick=e=>{if(e.target.closest("button"))return show(0);const r=app.getBoundingClientRect();show(cur+((e.clientX-r.left)<r.width*.3?-1:1))};
+onkeydown=e=>{if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)};
+const cv=app.querySelector("canvas"),x=cv.getContext("2d");
+const F=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.8,v:Math.random()*.0012+.0005}));
+(function snow(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;x.fillStyle="#fff";
+ F.forEach(f=>{f.y=(f.y+f.v)%1;x.beginPath();x.arc(f.x*cv.width+Math.sin(f.y*14)*9,f.y*cv.height,f.r,0,7);x.fill()});
+ requestAnimationFrame(snow)})();
+show(0);
+</script>
+</body>
+</html>
